@@ -25,6 +25,7 @@ use Spatie\StructureDiscoverer\Cache\StaticDiscoverCacheDriver;
 use Spatie\StructureDiscoverer\Data\DiscoveredClass;
 use Spatie\StructureDiscoverer\Data\DiscoveredStructure;
 use Spatie\StructureDiscoverer\Discover;
+use Spatie\StructureDiscoverer\Enums\Sort;
 
 require_once __DIR__.'/Fixtures/NamespacedClasses.php';
 
@@ -331,7 +332,7 @@ describe('cache manager', function (): void {
         foreach (['A', 'B', 'C'] as $name) {
             file_put_contents($this->dir.'/'.$name.'.php', "<?php\nnamespace GapFixture;\nfinal class {$name} {}\n");
         }
-        $onDisk = array_map(fn ($structure) => $structure->getFcqn(), Discover::in($this->dir)->full()->get());
+        $onDisk = array_map(fn ($structure) => $structure->getFcqn(), Discover::in($this->dir)->full()->sortBy(Sort::Name)->get());
         $driver = new StaticDiscoverCacheDriver;
         $driver->put('discovery_'.md5($this->dir), [$onDisk[0]]);
         $location = Mockery::mock(DiscoveryLocationInterface::class);

@@ -11,6 +11,7 @@ use Spatie\StructureDiscoverer\Cache\DiscoverCacheDriver;
 use Spatie\StructureDiscoverer\Cache\NullDiscoverCacheDriver;
 use Spatie\StructureDiscoverer\Data\DiscoveredStructure;
 use Spatie\StructureDiscoverer\Discover;
+use Spatie\StructureDiscoverer\Enums\Sort;
 
 /**
  * Manages caching for the discovery engine.
@@ -208,7 +209,7 @@ class DiscoveryCacheManager
         );
 
         return array_values(array_diff(
-            $names(Discover::in($location->getPath())->full()->get()),
+            $names(Discover::in($location->getPath())->full()->sortBy(Sort::Name)->get()),
             $names($driver->get($cacheId)),
         ));
     }
@@ -245,11 +246,15 @@ class DiscoveryCacheManager
      * again after the manager already asked: on a file store each of those
      * reads and unserializes the whole entry.
      *
+     * The files are read by name: left alone, the finder returns them in the order the file
+     * system lists them, which changes from one machine to the next, and so does the order in
+     * which the providers, hooks and routes found are registered and listed.
+     *
      * @return array<mixed>
      */
     private function scan(DiscoveryLocationInterface $location, string $cacheId): array
     {
-        $structures = Discover::in($location->getPath())->full()->getWithoutCache();
+        $structures = Discover::in($location->getPath())->full()->sortBy(Sort::Name)->getWithoutCache();
 
         $driver = $this->activeCacheDriver();
 
