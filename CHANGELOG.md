@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A location is scanned by file name. The order of what was found followed the file system (it differs between a Mac, a Linux machine and a container), so the providers, hooks and routes were registered and listed in an order that changed from one machine to another, and `pollora status` printed them differently from one run to the next.
+
 ## [0.3.1] - 2026-11-26
 
 ### Fixed
