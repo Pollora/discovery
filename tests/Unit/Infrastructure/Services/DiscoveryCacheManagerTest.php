@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Models\DiscoveryContext;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
@@ -203,4 +204,11 @@ describe('clearing and inspecting', function (): void {
 
         expect($manager->classesMissingFromCache(cacheManagerLocation($this->dir)))->toBe([]);
     });
+});
+
+it('is the implementation of the cache manager contract, and cannot be extended', function (): void {
+    $manager = new DiscoveryCacheManager;
+
+    expect($manager)->toBeInstanceOf(DiscoveryCacheManagerInterface::class)
+        ->and((new ReflectionClass($manager))->isFinal())->toBeTrue();
 });

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `DiscoveryCacheManagerInterface`, the contract of the cache between discovery and the disk (`getStructuresForLocation()`, `scans()`, `clearCache()`, `classesMissingFromCache()`, `isCacheEnabled()`, `getCacheDriver()`, `getStaticCacheSize()`).
+
+### Changed
+
+- **BREAKING**: `DiscoveryCacheManager` is now `final` and implements `DiscoveryCacheManagerInterface` (CONV-08). A class that extends it no longer loads, and a test can no longer mock it with Mockery: double `DiscoveryCacheManagerInterface` instead.
+- **BREAKING**: `DiscoveryEngine` takes a `DiscoveryCacheManagerInterface` as its `cacheManager` argument, and `getCacheManager()` returns that interface. Code that type-hints the concrete class for what it gets back must type-hint the interface.
+
 ## [0.3.2] - 2026-12-30
 
 ### Fixed

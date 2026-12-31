@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
@@ -13,16 +14,15 @@ use Pollora\Discovery\Domain\Exceptions\DiscoveryNotFoundException;
 use Pollora\Discovery\Domain\Exceptions\InvalidDiscoveryException;
 use Pollora\Discovery\Domain\Models\DiscoveryLocation;
 use Pollora\Discovery\Domain\Services\IsDiscovery;
-use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryEngine;
 use Spatie\StructureDiscoverer\Data\DiscoveredClass;
 use Spatie\StructureDiscoverer\Data\DiscoveredEnum;
 use Spatie\StructureDiscoverer\Data\DiscoveredStructure;
 
-function createEngine(?DiscoveryCacheManager $cacheManager = null): DiscoveryEngine
+function createEngine(?DiscoveryCacheManagerInterface $cacheManager = null): DiscoveryEngine
 {
     return new DiscoveryEngine(
-        cacheManager: $cacheManager ?? Mockery::mock(DiscoveryCacheManager::class)
+        cacheManager: $cacheManager ?? Mockery::mock(DiscoveryCacheManagerInterface::class)
     );
 }
 
@@ -160,7 +160,7 @@ describe('DiscoveryEngine', function (): void {
 
     describe('clearCache', function (): void {
         it('delegates to cache manager', function (): void {
-            $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+            $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
             $cacheManager->shouldReceive('clearCache')->once();
 
             $engine = createEngine($cacheManager);
@@ -170,7 +170,7 @@ describe('DiscoveryEngine', function (): void {
 
     describe('getPerformanceStats', function (): void {
         it('returns stats array with expected keys', function (): void {
-            $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+            $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
             $cacheManager->shouldReceive('getStaticCacheSize')->andReturn(0);
 
             $engine = createEngine($cacheManager);
@@ -313,7 +313,7 @@ describe('DiscoveryEngine structures', function (): void {
                 : DiscoveredClass::fromReflection(new ReflectionClass($name)),
             [EngineTestAttributedEnum::class, EngineTestPlainEnum::class, EngineTestClass::class, EngineTestAbstractClass::class]
         );
-        $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+        $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
         $cacheManager->shouldReceive('getStructuresForLocation')->andReturn($structures);
         $engine = createEngine($cacheManager);
         $seen = [];
@@ -353,7 +353,7 @@ describe('DiscoveryEngine without Laravel', function (): void {
         $built = new EngineTestNamedDiscovery;
         $resolver = Mockery::mock(InstanceResolverInterface::class);
         $resolver->shouldReceive('make')->once()->with(EngineTestNamedDiscovery::class)->andReturn($built);
-        $engine = new DiscoveryEngine(resolver: $resolver, cacheManager: Mockery::mock(DiscoveryCacheManager::class));
+        $engine = new DiscoveryEngine(resolver: $resolver, cacheManager: Mockery::mock(DiscoveryCacheManagerInterface::class));
 
         $engine->addDiscovery('named', EngineTestNamedDiscovery::class);
 
@@ -361,7 +361,7 @@ describe('DiscoveryEngine without Laravel', function (): void {
     });
 
     it('builds a discovery given by class name by reflection when it has no resolver', function (): void {
-        $engine = new DiscoveryEngine(cacheManager: Mockery::mock(DiscoveryCacheManager::class));
+        $engine = new DiscoveryEngine(cacheManager: Mockery::mock(DiscoveryCacheManagerInterface::class));
 
         $engine->addDiscovery('named', EngineTestNamedDiscovery::class);
 
@@ -369,7 +369,7 @@ describe('DiscoveryEngine without Laravel', function (): void {
     });
 
     it("asks its registrar for the environment's discoveries before discovering", function (): void {
-        $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+        $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
         $cacheManager->shouldReceive('getStructuresForLocation')->andReturn([]);
         $registrar = Mockery::mock(DiscoveryRegistrarInterface::class);
         $registrar->shouldReceive('registerInto')->once()
@@ -387,7 +387,7 @@ describe('DiscoveryEngine without Laravel', function (): void {
     });
 
     it('runs only the discoveries added to it when it has no registrar', function (): void {
-        $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+        $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
         $cacheManager->shouldReceive('getStructuresForLocation')->andReturn([]);
         $engine = new DiscoveryEngine(cacheManager: $cacheManager);
         $engine->addDiscovery('explicit', new EngineTestNamedDiscovery);

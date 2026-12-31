@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Illuminate\Support\Collection;
 use Pollora\Discovery\Application\Services\DiscoveryManager;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
@@ -12,7 +13,6 @@ use Pollora\Discovery\Domain\Exceptions\DiscoveryNotFoundException;
 use Pollora\Discovery\Domain\Models\DirectoryLocation;
 use Pollora\Discovery\Domain\Models\DiscoveryLocation;
 use Pollora\Discovery\Domain\Services\IsDiscovery;
-use Pollora\Discovery\Infrastructure\Services\DiscoveryCacheManager;
 use Pollora\Discovery\Infrastructure\Services\DiscoveryEngine;
 use Spatie\StructureDiscoverer\Data\DiscoveredClass;
 use Spatie\StructureDiscoverer\Data\DiscoveredStructure;
@@ -56,7 +56,7 @@ final class ManagerTestStructureClass {}
 
 function managerEngine(array $structures = []): DiscoveryEngine
 {
-    $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+    $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
     $cacheManager->shouldReceive('getStructuresForLocation')->andReturn($structures);
     $cacheManager->shouldReceive('clearCache');
     $cacheManager->shouldReceive('getStaticCacheSize')->andReturn(0);

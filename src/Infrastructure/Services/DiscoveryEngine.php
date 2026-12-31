@@ -6,6 +6,7 @@ namespace Pollora\Discovery\Infrastructure\Services;
 
 use Illuminate\Support\Collection;
 use Pollora\Attributes\SkipDiscovery;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryEngineInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
@@ -65,7 +66,7 @@ final class DiscoveryEngine implements DiscoveryEngineInterface
     /**
      * Cache manager for Spatie's structure discovery
      */
-    private readonly DiscoveryCacheManager $cacheManager;
+    private readonly DiscoveryCacheManagerInterface $cacheManager;
 
     /**
      * Builds the discovery classes given by name
@@ -83,7 +84,7 @@ final class DiscoveryEngine implements DiscoveryEngineInterface
      * @param  ReflectionCacheInterface|null  $reflectionCache  Optional reflection cache
      * @param  InstancePool|null  $instancePool  Optional instance pool
      * @param  LoggerInterface|null  $logger  Optional PSR-3 logger
-     * @param  DiscoveryCacheManager|null  $cacheManager  Optional cache manager
+     * @param  DiscoveryCacheManagerInterface|null  $cacheManager  Optional cache manager
      * @param  DiscoveryRegistrarInterface|null  $registrar  Adds the environment's discoveries before each run
      * @param  array<class-string>  $skipClasses  Classes to exclude from discovery
      * @param  array<string>  $skipPaths  Path patterns to exclude from discovery
@@ -93,7 +94,7 @@ final class DiscoveryEngine implements DiscoveryEngineInterface
         ?ReflectionCacheInterface $reflectionCache = null,
         ?InstancePool $instancePool = null,
         private readonly ?LoggerInterface $logger = null,
-        ?DiscoveryCacheManager $cacheManager = null,
+        ?DiscoveryCacheManagerInterface $cacheManager = null,
         private readonly ?DiscoveryRegistrarInterface $registrar = null,
         private readonly array $skipClasses = [],
         private readonly array $skipPaths = [],
@@ -642,7 +643,7 @@ final class DiscoveryEngine implements DiscoveryEngineInterface
     /**
      * Get the cache manager instance
      */
-    public function getCacheManager(): DiscoveryCacheManager
+    public function getCacheManager(): DiscoveryCacheManagerInterface
     {
         return $this->cacheManager;
     }

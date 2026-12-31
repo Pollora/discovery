@@ -85,7 +85,7 @@ Every dependency of `DiscoveryEngine` is optional. Without them, it builds class
 |---|---|---|
 | `resolver` | `InstanceResolverInterface`, builds discoveries given by class name and the classes they find | `ReflectionInstanceResolver` (constructor parameters filled from defaults and class types); `ContainerInstanceResolver` wraps any PSR-11 container |
 | `registrar` | `DiscoveryRegistrarInterface`, adds the environment's discoveries before each run | none |
-| `cacheManager` | `DiscoveryCacheManager`, with a Spatie `DiscoverCacheDriver` | no persistent cache |
+| `cacheManager` | `DiscoveryCacheManagerInterface`, implemented by `DiscoveryCacheManager` (final), which takes a Spatie `DiscoverCacheDriver` | no persistent cache |
 | `logger` | PSR-3 | none |
 | `skipClasses`, `skipPaths` | classes, or path fragments, never handed to discoveries | none |
 
@@ -104,6 +104,8 @@ $engine = new DiscoveryEngine(
     ),
 );
 ```
+
+`DiscoveryCacheManager` is final. Type against `DiscoveryCacheManagerInterface` and, in a test, double that interface.
 
 With `warnOnSlowScans: true` (meant for development, where the cache is off), a location that takes more than 250 ms to scan is logged: it usually holds `node_modules`, `vendor` or a build output.
 

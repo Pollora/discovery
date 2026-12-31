@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Attributes\SkipDiscovery;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
@@ -79,7 +80,7 @@ function procStructure(string $class): DiscoveredClass
  */
 function procEngine(array $structures, array $skipClasses = [], array $skipPaths = [], ?LoggerInterface $logger = null): DiscoveryEngine
 {
-    $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+    $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
     $cacheManager->shouldReceive('getStructuresForLocation')->andReturn($structures);
 
     $engine = new DiscoveryEngine(logger: $logger, cacheManager: $cacheManager, skipClasses: $skipClasses, skipPaths: $skipPaths);
@@ -287,7 +288,7 @@ describe('locations and cache', function (): void {
     });
 
     it('clears the persistent cache of its locations', function (): void {
-        $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+        $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
         $cacheManager->shouldReceive('clearCache')->once();
         $engine = new DiscoveryEngine(cacheManager: $cacheManager);
 
@@ -305,7 +306,7 @@ describe('locations and cache', function (): void {
     });
 
     it('treats a relative or missing path as the location it is', function (): void {
-        $engine = new DiscoveryEngine(cacheManager: Mockery::mock(DiscoveryCacheManager::class));
+        $engine = new DiscoveryEngine(cacheManager: Mockery::mock(DiscoveryCacheManagerInterface::class));
         $engine->addLocations([
             new DiscoveryLocation('A\\', '/does/not/exist'),
             new DiscoveryLocation('B\\', '/does/not/exist'),

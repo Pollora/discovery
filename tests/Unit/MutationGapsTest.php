@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Pollora\Discovery\Application\Services\DiscoveryManager;
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Contracts\ReflectionCacheInterface;
@@ -98,7 +99,7 @@ function gapStructure(string $class): DiscoveredClass
 
 function gapEngine(array $structures, array $skipPaths = [], ?LoggerInterface $logger = null): DiscoveryEngine
 {
-    $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+    $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
     $cacheManager->shouldReceive('getStructuresForLocation')->andReturn($structures);
     $cacheManager->shouldReceive('getStaticCacheSize')->andReturn(0);
     $cacheManager->shouldReceive('clearCache');
@@ -184,7 +185,7 @@ describe('engine', function (): void {
 
     it('goes on with the next structure after one the configuration skips', function (): void {
         $engine = new DiscoveryEngine(cacheManager: (function () {
-            $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+            $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
             $cacheManager->shouldReceive('getStructuresForLocation')->andReturn([gapStructure(GapSecond::class), gapStructure(GapPlain::class)]);
 
             return $cacheManager;
@@ -244,7 +245,7 @@ describe('engine', function (): void {
 
 describe('manager', function (): void {
     it('discovers a location without the locations the engine already has', function (): void {
-        $cacheManager = Mockery::mock(DiscoveryCacheManager::class);
+        $cacheManager = Mockery::mock(DiscoveryCacheManagerInterface::class);
         $cacheManager->shouldReceive('getStructuresForLocation')->andReturnUsing(
             fn (DiscoveryLocationInterface $location): array => [gapStructure($location->getPath() === '/engine-location' ? GapSecond::class : GapPlain::class)]
         );
