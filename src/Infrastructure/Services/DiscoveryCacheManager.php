@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pollora\Discovery\Infrastructure\Services;
 
+use Pollora\Discovery\Domain\Contracts\DiscoveryCacheManagerInterface;
 use Pollora\Discovery\Domain\Contracts\DiscoveryLocationInterface;
 use Pollora\Discovery\Domain\Models\DiscoveryContext;
 use Psr\Log\LoggerInterface;
@@ -21,7 +22,7 @@ use Spatie\StructureDiscoverer\Enums\Sort;
  * the environment: without one, or with Spatie's null driver, every
  * process scans the disk.
  */
-class DiscoveryCacheManager
+final class DiscoveryCacheManager implements DiscoveryCacheManagerInterface
 {
     /**
      * Static cache for discovered structures to avoid repeated scans.
